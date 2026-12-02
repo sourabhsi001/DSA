@@ -1,10 +1,14 @@
-# Write your MySQL query statement below
-SELECT ROUND(SUM(tiv_2016), 2) AS tiv_2016
-FROM (
-    SELECT *,
-           COUNT(*) OVER (PARTITION BY tiv_2015) AS cnt_tiv,
-           COUNT(*) OVER (PARTITION BY lat, lon) AS cnt_loc
+SELECT ROUND(SUM(TIV_2016), 2) AS TIV_2016
+FROM Insurance
+WHERE TIV_2015 IN (
+    SELECT TIV_2015
     FROM Insurance
-) AS t
-WHERE cnt_tiv > 1
-  AND cnt_loc = 1;
+    GROUP BY TIV_2015
+    HAVING COUNT(*) > 1
+)
+AND (LAT, LON) IN (
+    SELECT LAT, LON
+    FROM Insurance
+    GROUP BY LAT, LON
+    HAVING COUNT(*) = 1
+);
