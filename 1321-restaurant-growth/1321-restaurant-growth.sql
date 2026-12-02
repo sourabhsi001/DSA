@@ -1,26 +1,19 @@
 # Write your MySQL query statement below
+with new_tab as (
+    select visited_on,sum(amount) as amount
+    from customer
+    group by visited_on
+),
 
-SELECT
-    visited_on,
-    amount,
-    ROUND(amount / 7, 2) AS average_amount
-FROM (
-    SELECT
+new_tab2 as (
+    select 
         visited_on,
-        SUM(amount) OVER (
-            ORDER BY visited_on
-            ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
-        ) AS amount
-    FROM (
-        SELECT
-            visited_on,
-            SUM(amount) AS amount
-        FROM Customer
-        GROUP BY visited_on
-    ) AS daily
-) AS rolling
-WHERE visited_on >= (
-    SELECT DATE_ADD(MIN(visited_on), INTERVAL 6 DAY)
-    FROM Customer
+        sum(amount) over (Order by visited_on rows between 6 preceding and current row) as amount,
+        round(avg(amount) over (order by visited_on rows between 6 preceding and current row),2) as average_amount
+    from new_tab
 )
-ORDER BY visited_on;
+
+select *
+from new_tab2
+order by visited_on
+limit 10000 offset 6;
